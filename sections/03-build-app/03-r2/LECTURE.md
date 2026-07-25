@@ -193,7 +193,19 @@ npx wrangler d1 migrations apply hitokoto-db-03-r2 --remote
 npx wrangler deploy
 ```
 
-公開 Worker の URL を `public/main.js` の `API_BASE` に設定し、フロントを再デプロイすれば、画像つきの「ひとことボード」が完成です。
+最後に、フロントを公開した Worker に向けます。[public/main.js](./public/main.js) の `API_BASE` を、表示された Worker の URL に書き換えます。
+
+```js
+const API_BASE = 'https://<name>.<サブドメイン>.workers.dev';
+```
+
+書き換えたら、前章 [Pages](../../01-publish/02-pages/LECTURE.md) と同じ手順でフロントを再デプロイします。
+
+```bash
+npx wrangler pages deploy ./public
+```
+
+これで画像つきの「ひとことボード」が完成し、投稿画像が本番の R2 に保存されるようになります。
 
 :::warning[本番の R2 バケット作成には、R2 の有効化（支払い方法の登録）が必要です]
 冒頭の「はじめに」で触れたとおり、R2 だけは有効化の際にカード登録を求められることがあります。R2 には無料枠があり（ストレージ 10GB/月・Class A 操作 100 万/月・Class B 操作 1000 万/月、そして **下り転送は無料**）、このハンズオンの規模なら無料枠に十分収まります。**無料枠内で使う限り請求は発生しません**。

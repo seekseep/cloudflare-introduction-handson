@@ -103,6 +103,14 @@ npx wrangler pages dev ./public --port 8788
 npx wrangler d1 execute hitokoto-db-02-d1 --local --command "SELECT * FROM messages"
 ```
 
+まだ一度も投稿していないと `messages` は空なので、`🚣 1 command executed successfully.` とだけ出て**表は何も表示されません**（エラーではなく、行が 0 件なだけです）。投稿してから実行すると、保存された行が表として出ます。
+
+`--json` を付けると、成功メッセージではなく**取得したデータそのもの**を JSON で確認できます。空でも `[]` が返るので、「本当に 0 件なのか」がはっきり分かります。
+
+```bash
+npx wrangler d1 execute hitokoto-db-02-d1 --local --command "SELECT * FROM messages" --json
+```
+
 :::notice
 ここまでで、**本番の D1 を一切作らずに**「ひとことボード」がローカルで完成しました。公開しないならこの TODO 3 までで大丈夫です。インターネットに公開したい場合だけ、次の TODO 4 に進みます。
 :::
@@ -179,7 +187,19 @@ npx wrangler d1 execute hitokoto-db-02-d1 --remote --file=./schema.sql
 npx wrangler deploy
 ```
 
-公開 Worker の URL を `public/main.js` の `API_BASE` に設定し、フロントを再デプロイすれば、インターネット上の「ひとことボード」が完成です。
+最後に、フロントを公開した Worker に向けます。[public/main.js](./public/main.js) の `API_BASE` を、表示された Worker の URL に書き換えます。
+
+```js
+const API_BASE = 'https://<name>.<サブドメイン>.workers.dev';
+```
+
+書き換えたら、前章 [Pages](../../01-publish/02-pages/LECTURE.md) と同じ手順でフロントを再デプロイします。
+
+```bash
+npx wrangler pages deploy ./public
+```
+
+これでインターネット上の「ひとことボード」が完成し、投稿が本番の D1 に保存されるようになります。
 
 本番 D1 の中身も確認できます。
 
