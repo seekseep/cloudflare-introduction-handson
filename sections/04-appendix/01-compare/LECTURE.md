@@ -86,6 +86,21 @@ Vercel は Next.js 以外のアプリも公開できます。詳しくは次の�
 | GCP | 総合クラウド | △ | データ分析・AI |
 | Azure | 総合クラウド | △ | Microsoft 製品との連携 |
 
+### AWS のシステム障害
+
+AWS のような総合クラウドは高機能で便利ですが、それでもシステム障害と無縁ではありません。実際に、つい最近も大きなトラブルが起きました。
+
+2026 年 7 月（日本時間の 7/17 夕方から 7/18 深夜にかけて）、AWS の **料金を確認する画面**（Cost Explorer や請求ダッシュボードなど）で、実際とはまったく違う **とてつもなく高額な見積もり金額** が表示される不具合が発生しました。世界中の利用者から「1.5 兆ドルの請求が来た」「数銭のはずが数十億ドルになっている」といった投稿が相次ぎ、大きな話題になりました。
+
+原因は、料金を計算するときに使う **単価（unit pricing）の処理ミス** でした。単価がおかしな値になったことで、見積もり額が桁違いにふくれあがってしまったのです。
+
+ただし、これは **あくまで「画面の表示」だけの不具合** で、実際にその金額が請求されたわけではありません。AWS も「表示された金額は実際の利用料金を反映したものではない」と公表しており、その後まもなく復旧しました。とはいえ、料金の見え方ひとつでこれだけ大きな騒ぎになることからも、クラウドを使うときは **料金アラートを設定し、コストを定期的に確認する習慣** が大切だとわかります。
+
+- [「1.5兆ドルの請求が来た」？ AWSでまたトラブル（ITmedia）](https://www.itmedia.co.jp/news/articles/2607/17/news112.html)
+- [AWSで数兆円規模の使用量が表示される問題が発生中（GIGAZINE）](https://gigazine.net/news/20260718-aws-billing/)
+- [【復旧済】AWS Cost Explorer で桁違いの高額コストが表示される事象（サーバーワークス）](https://blog.serverworks.co.jp/aws-cost-billing-issue-20260717)
+- [Amazon fixing bug that billed some AWS customers billions of dollars（TechCrunch・英語）](https://techcrunch.com/2026/07/17/amazon-fixing-bug-that-billed-some-aws-customers-billions-of-dollars/)
+
 ## Cloudflare が適しているとき
 
 Cloudflare は、すべてのアプリケーションに向いているわけではありません。エッジで実行するという特徴があるため、向いている用途と向いていない用途があります。
