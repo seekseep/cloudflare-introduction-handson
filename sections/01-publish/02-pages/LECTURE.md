@@ -40,6 +40,11 @@ npm ci
 npx wrangler pages dev ./public
 ```
 
+エラーが出た場合は次のものを試してください
+```bash
+% npx wrangler pages dev ./public --compatibility-date=2026-07-25
+```
+
 `http://localhost:8788`（ポートは変わることがあります）が表示されます。
 ブラウザで開くと「ひとことボード」が表示されます。投稿フォームに入力して送信すると、一覧に追加され、リロードしても残ります。
 
