@@ -112,7 +112,23 @@ npx wrangler deploy
 
 公開されると Worker の URL（`https://<name>.<サブドメイン>.workers.dev`）が表示されます。ブラウザで `<その URL>/api/messages` を開くと、インターネット越しに JSON が返ります。
 
-公開した Pages から公開した Worker を呼ぶには、[public/main.js](./public/main.js) の `API_BASE` をこの Worker の URL に書き換えて、フロントを再デプロイします（前章 Pages で使ったのと同じ `wrangler pages deploy` の手順）。
+### フロントを公開した Worker に向ける
+
+いまのフロントは `API_BASE` がローカルの `http://localhost:8787` を指しているため、公開した Pages から呼んでもつながりません。公開した Worker の URL に書き換えて、フロントを再デプロイします。
+
+まず [public/main.js](./public/main.js) の `API_BASE` を、さきほど表示された Worker の URL に書き換えます。
+
+```js
+const API_BASE = 'https://<name>.<サブドメイン>.workers.dev';
+```
+
+書き換えたら、前章 [Pages](../../01-publish/02-pages/LECTURE.md) と同じ手順でフロントをデプロイします。
+
+```bash
+npx wrangler pages deploy ./public
+```
+
+デプロイが終わると Pages の URL（`https://<project>.pages.dev`）が表示されます。開くと、公開した Pages が公開した Worker を呼び出して一覧を表示します。これでフロントと API の両方がインターネット上で動くようになりました。
 
 ## 公開したものを削除する （CLI）
 
