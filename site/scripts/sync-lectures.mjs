@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * リポジトリ全体のマークダウンから frontmatter に `docs: true` を持つものだけを
- * 拾い、site/src/content/docs/ 配下のサイトページを生成する。
+ * リポジトリルート配下のマークダウンから frontmatter に `docs: true` を持つものだけを
+ * 拾い、src/content/docs/ 配下のサイトページを生成する。
  *
- * 採用される source/destination の対応 (規約):
- *   ROOT/README.md                  → docs/index.md             (/)
+ * 採用される source/destination の対応 (規約。パスは ROOT=リポジトリルート相対):
+ *   README.md                       → docs/index.md             (/)
  *   sections/README.md              → docs/getting-started.md   (/getting-started/)
  *   sections/<name>.md              → docs/<name>.md            (/<name>/)        例: DOCKER.md → /docker/
  *   sections/<sec>/README.md        → docs/<sec>/index.md       (/<sec>/)
@@ -14,11 +14,12 @@
  * sidebar.order は LECTURE.md に限り、ディレクトリ名 (`01-...`) からデフォルト値を導出する。
  * 本文中の相対リンク・画像の書き換えは libs/links.mjs が担う。
  *
- * REPO（GitHub URL）と base は site/astro.config.mjs から読む (libs/astro-config.mjs)。
+ * REPO（GitHub URL）と base は astro.config.mjs から読む (libs/astro-config.mjs)。
  */
 
 import { cp, glob, mkdir, readdir, readFile, writeFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { loadAstroConfig } from './libs/astro-config.mjs';
 import { parseFrontmatter } from './libs/frontmatter.mjs';
@@ -29,27 +30,47 @@ import {
   parseLectureOrder,
   stripLeadingH1,
 } from './libs/markdown.mjs';
+import { previousProjectLecture } from './libs/lectures.mjs';
 import { downloadUrlFor, parseLectureRel } from './libs/naming.mjs';
-import { DOCS_DIR, PUBLIC_DIR, ROOT } from './libs/paths.mjs';
+import { DOCS_DIR, PUBLIC_DIR, REPO_SUBDIR, ROOT } from './libs/paths.mjs';
+import { expandSentinels } from './libs/sentinels.mjs';
 
 const MAX_FILE_BYTES = 200 * 1024;
 const PUBLISH_FLAG = 'docs';
 
 /**
- * レクチャーの source dir がプロジェクト (package.json あり) なら、配布 ZIP の URL を返す。
- * naming.mjs の命名規約 (<sec>-<lec>.zip) を build-downloads.mjs と共有する。対象でなければ null。
+ * レクチャーの source dir が配布 ZIP を持つなら、その URL を返す。対象でなければ null。
+ * naming.mjs の命名規約 (<sec>-<lec>.zip) を build-downloads.mjs と共有する。
  * 本文中に手書きした `./project.zip` リンクを transformLinks でこの URL に差し替えるために使う。
+ *
+ * build-downloads.mjs は project 方式 (package.json) と example 方式 (example/index.html) の
+ * どちらにも ZIP を出すので、両方を対象にする。
  */
+const ZIP_MARKERS = ['package.json', 'example/index.html', 'example/vba', 'example/gas'];
+
 async function resolveDownloadUrl(sourceDir, base) {
   const parsed = parseLectureRel(sourceDir);
   if (!parsed) return null;
-  try {
-    await stat(path.join(ROOT, sourceDir, 'package.json'));
-  } catch (e) {
-    if (e.code === 'ENOENT') return null;
-    throw e;
+  for (const marker of ZIP_MARKERS) {
+    try {
+      await stat(path.join(ROOT, sourceDir, ...marker.split('/')));
+      return downloadUrlFor(base, parsed.sec, parsed.lec);
+    } catch (e) {
+      if (e.code !== 'ENOENT') throw e;
+    }
   }
-  return downloadUrlFor(base, parsed.sec, parsed.lec);
+  return null;
+}
+
+/**
+ * 本文の `./start.zip`（その節を始める状態）の差し替え先。前の節を終えた状態の ZIP。
+ * 前の節（libs/lectures.mjs の previousProjectLecture）が無いか、ZIP を持たなければ null
+ * （`./start.zip` は書き換えずに残る）。
+ */
+async function resolveStartUrl(sourceDir, base) {
+  if (!parseLectureRel(sourceDir)) return null;
+  const prev = previousProjectLecture(sourceDir);
+  return prev ? resolveDownloadUrl(prev, base) : null;
 }
 
 async function syncFile({
@@ -72,12 +93,26 @@ async function syncFile({
   const title = srcFm.title || '名称不明';
   const description = srcFm.description || extractDescription(bodyAfterFm);
   const downloadUrl = await resolveDownloadUrl(sourceDir, config.base);
-  const body = transformLinks(stripLeadingH1(bodyAfterFm), {
+  const startUrl = await resolveStartUrl(sourceDir, config.base);
+  let body = transformLinks(stripLeadingH1(bodyAfterFm), {
     sourceDir,
     sourceSiteUrl,
     repo: config.repo,
     base: config.base,
     downloadUrl,
+    startUrl,
+  });
+
+  // `::codeview` / `::assets` / `::preview` センチネルを、実ファイルから生成したブロックに展開する。
+  // レクチャー以外（トップページ・章の概要）でも呼ぶ。そちらで使えるのは行き先を明示した
+  // `::preview{src="<sec>/<lec>"}` だけで、他は警告を出して消える。
+  const lecture = parseLectureRel(sourceDir);
+  body = await expandSentinels(body, {
+    lectureAbsDir: path.join(ROOT, ...sourceDir.split('/')),
+    sec: lecture?.sec,
+    lec: lecture?.lec,
+    base: config.base,
+    where: sourceDir,
   });
 
   const sidebar = srcFm.sidebar || {};
@@ -130,7 +165,28 @@ async function copyPublicAssets(base) {
     const dest = path.join(PUBLIC_DIR, ...t.destRel.split('/'));
     await mkdir(path.dirname(dest), { recursive: true });
     await cp(abs, dest);
-    console.log(`[sync-lectures] ${relPosix} -> site/public/${t.destRel}`);
+    console.log(`[sync-lectures] ${relPosix} -> public/${t.destRel}`);
+  }
+}
+
+// section 内の画像 (`sections/<sec>/<lec>/images/*`) を public/<sec>/<lec>/images/ に
+// コピーする。links.mjs が画像参照を base 相対 URL に書き換えるので、GitHub に push
+// しなくてもローカル dev・本番の両方で画像が表示される。genfig の .py などは除く。
+const IMAGE_EXT = new Set(['.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif']);
+
+async function copyLectureImages() {
+  const it = glob('sections/*/*/images/**', { cwd: ROOT });
+  for await (const rel of it) {
+    const relPosix = rel.split(path.sep).join('/');
+    if (!IMAGE_EXT.has(path.posix.extname(relPosix).toLowerCase())) continue;
+    const abs = path.join(ROOT, relPosix);
+    const stats = await stat(abs);
+    if (!stats.isFile()) continue;
+    // sections/<sec>/<lec>/images/... → public/<sec>/<lec>/images/...
+    const destRel = relPosix.replace(/^sections\//, '');
+    const dest = path.join(PUBLIC_DIR, ...destRel.split('/'));
+    await mkdir(path.dirname(dest), { recursive: true });
+    await cp(abs, dest);
   }
 }
 
@@ -183,10 +239,15 @@ function deriveDestination(srcRel) {
 }
 
 async function findPublishableMarkdown() {
+  // ROOT 直下のアプリ・生成物ディレクトリは走査しない。
+  // 対象は実質 README.md と sections/** のみ。
+  const SKIP_TOP = new Set(['node_modules', '.git', 'site', 'dist', '.astro']);
   const it = glob('**/*.md', {
     cwd: ROOT,
-    exclude: (rel) => rel === 'node_modules' || rel.startsWith('node_modules/')
-      || rel.startsWith('site/') || rel.startsWith('.git/'),
+    exclude: (rel) => {
+      const top = rel.split(path.sep)[0];
+      return SKIP_TOP.has(top);
+    },
   });
   const all = [];
   for await (const rel of it) all.push(rel.split(path.sep).join('/'));
@@ -202,11 +263,17 @@ async function findPublishableMarkdown() {
   return result;
 }
 
-async function main() {
+/**
+ * ROOT 配下の `docs: true` マークダウンを src/content/docs/ に一括同期する。
+ * CLI (`node scripts/sync-lectures.mjs`) からも、dev 監視インテグレーション
+ * (src/integrations/lecture-sync.mjs) からも呼べるよう export する。
+ */
+export async function syncLectures() {
   const config = await loadAstroConfig();
   await cleanDocsDir();
   await mkdir(DOCS_DIR, { recursive: true });
   await copyPublicAssets(config.base);
+  await copyLectureImages();
 
   for (const srcRel of await findPublishableMarkdown()) {
     const dest = deriveDestination(srcRel);
@@ -222,7 +289,8 @@ async function main() {
       sourceSiteUrl: dest.slug,
       outputFile,
       defaultSidebarOrder: dest.defaultSidebarOrder,
-      editPath: srcRel,
+      // editUrl は実ファイルのリポジトリ相対パスを指すので REPO_SUBDIR を前置する。
+      editPath: path.posix.join(REPO_SUBDIR, srcRel),
       config,
     });
     await syncSiblingDocsDir(sourceDir, outputFile);
@@ -231,7 +299,10 @@ async function main() {
   console.log('[sync-lectures] done');
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// CLI として直接実行されたときだけ走らせる（import 時に副作用を出さない）。
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  syncLectures().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

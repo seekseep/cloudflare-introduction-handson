@@ -18,9 +18,9 @@ Cloudflare Pages は、HTML・CSS・画像のような **静的ファイルを�
 このレクチャーのサンプルを ZIP で配布しています。次の手順で手元に用意してください。
 
 1. 下の「サンプルコードをダウンロード」ボタンからプロジェクト ZIP をダウンロードする
-2. ダウンロードした ZIP を解凍する（展開すると `02-pages` フォルダができます）
-3. その `02-pages` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
-4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`02-pages`）の中で実行します。
+2. ダウンロードした ZIP を解凍する（展開すると `01-publish-02-pages` フォルダができます）
+3. その `01-publish-02-pages` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
+4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`01-publish-02-pages`）の中で実行します。
 
 :::download
 [サンプルコードをダウンロード](./project.zip)
@@ -56,7 +56,7 @@ HTML と JavaScript で、スタイルは Bootstrap（CDN）を読み込んで�
 
 ## Cloudflare Pages に公開する
 
-引き続き `02-pages` フォルダで作業します。`npx wrangler pages dev` を起動したままなら、`Ctrl + C` で
+引き続き `01-publish-02-pages` フォルダで作業します。`npx wrangler pages dev` を起動したままなら、`Ctrl + C` で
 止めてから（または別のターミナルを同じフォルダで開いて）進めてください。
 
 まず、ログインしているか確認します（まだなら [前の章](../01-account/LECTURE.md) を参照）。
@@ -110,7 +110,7 @@ Pages に公開するとき、wrangler が最低限知りたいのは次の **2 
 
 ## 直して再デプロイする
 
-[public/index.html](./public/index.html) の見出しやサンプルのひとことを書き換えて、`02-pages`
+[public/index.html](./public/index.html) の見出しやサンプルのひとことを書き換えて、`01-publish-02-pages`
 フォルダでもう一度デプロイしてみましょう。`./public` を指定し、プロジェクトは **さっき作ったもの**　を選んでください。数十秒で URL の内容が更新されます。
 
 たとえば [public/index.html](./public/index.html) の `<header>` の見出しと説明文（11〜12 行目あたり）を、次のように書き換えてみます。
@@ -179,7 +179,7 @@ QRコードの生成やBMIの計算、テトリスのようなゲームなどの
 
 ### 設定ファイル `wrangler.jsonc` とは
 
-公開のたびに引数や対話で渡していた情報を **保存しておく** のが `wrangler.jsonc` です。`02-pages` フォルダ直下に次の内容で作成します（`name` は自分のプロジェクト名に合わせます）。
+公開のたびに引数や対話で渡していた情報を **保存しておく** のが `wrangler.jsonc` です。`01-publish-02-pages` フォルダ直下に次の内容で作成します（`name` は自分のプロジェクト名に合わせます）。
 
 ```jsonc
 {
@@ -225,6 +225,14 @@ npx wrangler pages deploy
 npm run dev
 npm run deploy
 ```
+
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
 
 ## 次の章へ
 

@@ -21,9 +21,9 @@ docs: true
 このレクチャーのサンプルを ZIP で配布しています。次の手順で手元に用意してください。
 
 1. 下の「サンプルコードをダウンロード」ボタンからプロジェクト ZIP をダウンロードする
-2. ダウンロードした ZIP を解凍する（展開すると `02-d1` フォルダができます）
-3. その `02-d1` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
-4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`02-d1`）の中で実行します。
+2. ダウンロードした ZIP を解凍する（展開すると `03-build-app-02-d1` フォルダができます）
+3. その `03-build-app-02-d1` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
+4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`03-build-app-02-d1`）の中で実行します。
 
 :::download
 [サンプルコードをダウンロード](./project.zip)
@@ -35,7 +35,7 @@ docs: true
 
 テンプレートの `wrangler.example.jsonc` を **同じフォルダ上で複製し、複製した方の名前を `wrangler.jsonc` に変更**します（このステップでも新しく自分専用のアプリを作ります）。
 
-複製した [wrangler.jsonc](./wrangler.jsonc) を開き、`name` の「あなたの名前」を自分用に書き換えます（例: `hitokoto-tanaka-02-d1`）。他の人とぶつからないよう、必ず自分だけの名前にしてください。
+複製した `wrangler.jsonc` を開き、`name` の「あなたの名前」を自分用に書き換えます（例: `hitokoto-tanaka-02-d1`）。他の人とぶつからないよう、必ず自分だけの名前にしてください。
 
 ```jsonc
 "d1_databases": [
@@ -157,7 +157,7 @@ To access your new D1 Database in your Worker, add the following snippet to your
 
 この教材では、**1つ目を No** にして、`wrangler.jsonc` は自分で書き換えるのをおすすめします（確実で分かりやすいため）。
 
-実行すると `database_id` が表示されます。これを [wrangler.jsonc](./wrangler.jsonc) の `d1_databases` に **`database_id` 行として書き足します**（TODO 1 の時点では無かった行を追記します）。
+実行すると `database_id` が表示されます。これを `wrangler.jsonc` の `d1_databases` に **`database_id` 行として書き足します**（TODO 1 の時点では無かった行を追記します）。
 
 ```jsonc
 "d1_databases": [
@@ -289,6 +289,14 @@ npm run deploy              # = npx wrangler deploy
 このフォルダの `package.json` には最初からこの scripts が入っているので、`npm run db:setup`
 のように呼んでも動きます。`db:setup:remote` のような **打ち間違えると本番に影響するコマンド** ほど、
 名前で固定しておくと安全です。
+
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
 
 ## 次の章へ
 

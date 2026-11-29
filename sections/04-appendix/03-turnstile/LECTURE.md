@@ -18,9 +18,9 @@ docs: true
 このレクチャーのサンプルを ZIP で配布しています。次の手順で手元に用意してください。
 
 1. 下の「サンプルコードをダウンロード」ボタンからプロジェクト ZIP をダウンロードする
-2. ダウンロードした ZIP を解凍する（展開すると `03-turnstile` フォルダができます）
-3. その `03-turnstile` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
-4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`03-turnstile`）の中で実行します。
+2. ダウンロードした ZIP を解凍する（展開すると `04-appendix-03-turnstile` フォルダができます）
+3. その `04-appendix-03-turnstile` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
+4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`04-appendix-03-turnstile`）の中で実行します。
 
 :::download
 [サンプルコードをダウンロード](./project.zip)
@@ -118,6 +118,16 @@ Turnstile では 2 つの値を使い分けます。
 これは [セキュリティの3要素](../../02-security/01-basic/LECTURE.md) の **機密性（Confidentiality）**
 そのものです。secret が漏れると第三者が「検証済み」を偽装できてしまうため、sitekey と secret を
 取り違えないよう注意してください。
+
+## この節を終えたときのディレクトリ
+
+<!-- 前の節（03-r2）とは別の題材なので、前の節と比べず（自分自身と比べて）作成・変更の印を付けない -->
+
+::tree{from="04-appendix/03-turnstile"}
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
 
 ## 次の章へ
 

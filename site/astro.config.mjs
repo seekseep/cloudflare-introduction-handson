@@ -7,7 +7,18 @@ import rehypeExternalLinks from 'rehype-external-links';
 import remarkCallout from './src/plugins/remark-callout.mjs';
 import remarkQuestions from './src/plugins/remark-questions.mjs';
 import remarkDownload from './src/plugins/remark-download.mjs';
+import remarkEditor from './src/plugins/remark-editor.mjs';
+import remarkScript from './src/plugins/remark-script.mjs';
+import remarkCode from './src/plugins/remark-code.mjs';
+import remarkFaq from './src/plugins/remark-faq.mjs';
+import remarkPlatform from './src/plugins/remark-platform.mjs';
+import remarkSheetcode from './src/plugins/remark-sheetcode.mjs';
+import remarkCards from './src/plugins/remark-cards.mjs';
+import ecLineNumbers from './src/plugins/ec-line-numbers.mjs';
+import lectureSync from './src/integrations/lecture-sync.mjs';
 
+// GitHub リポジトリ URL。sync-lectures.mjs / build-downloads.mjs が
+// libs/astro-config.mjs 経由でここ（repoUrl）を読む。リポジトリを変えたらここだけ直す。
 const repoUrl = 'https://github.com/seekseep/cloudflare-introduction-handson';
 
 // ◯✕クイズ（`:::questions`）の client スクリプト。全ページの <head> に inline で
@@ -15,6 +26,37 @@ const repoUrl = 'https://github.com/seekseep/cloudflare-introduction-handson';
 // バンドルの都合が絡むので、内容をそのまま埋め込む。
 const quizClient = readFileSync(
   fileURLToPath(new URL('./src/scripts/quiz-client.js', import.meta.url)),
+  'utf8',
+);
+
+// 簡易エディタ UI（`.editor`）のファイル切り替え client。全ページに inline 注入。
+const editorClient = readFileSync(
+  fileURLToPath(new URL('./src/scripts/editor-client.js', import.meta.url)),
+  'utf8',
+);
+
+// `:::script` の実行 client（<script type="text/plain" class="run-on-load"> を実行）。
+const runScripts = readFileSync(
+  fileURLToPath(new URL('./src/scripts/run-scripts.js', import.meta.url)),
+  'utf8',
+);
+
+// `:::::platform`（Office マクロ系の Excel ／ スプレッドシート切り替え）の client。全ページに inline 注入。
+// 使わないスタックでも、`.platform` が無いページでは何もしない。
+const platformClient = readFileSync(
+  fileURLToPath(new URL('./src/scripts/platform-client.js', import.meta.url)),
+  'utf8',
+);
+
+// `::::sheetdemo` / `::sheetcode` のシート表示（実行・リセット・数式バー）の client。全ページに inline 注入。
+const sheetClient = readFileSync(
+  fileURLToPath(new URL('./src/scripts/sheet-client.js', import.meta.url)),
+  'utf8',
+);
+
+// `::preview` のライブプレビュー再読み込みボタンの client。全ページに inline 注入。
+const previewClient = readFileSync(
+  fileURLToPath(new URL('./src/scripts/preview-client.js', import.meta.url)),
   'utf8',
 );
 
@@ -36,6 +78,20 @@ function calloutIntegration() {
         config.markdown.processor?.options.remarkPlugins.push(remarkQuestions);
         // `:::download` を大きなダウンロードボタンに変換。名前衝突なし。
         config.markdown.processor?.options.remarkPlugins.push(remarkDownload);
+        // `::::editor` を簡易エディタ UI（<section class="editor">）に変換。
+        config.markdown.processor?.options.remarkPlugins.push(remarkEditor);
+        // `:::script` を「表示＋このページで実行」に変換。
+        config.markdown.processor?.options.remarkPlugins.push(remarkScript);
+        // `:::code{filepath=... offset=...}` をファイル名 + 行番号つきコードに変換。
+        config.markdown.processor?.options.remarkPlugins.push(remarkCode);
+        // `:::faq` を開いて読む「よくある質問」（<details>）に変換。名前衝突なし。
+        config.markdown.processor?.options.remarkPlugins.push(remarkFaq);
+        // `:::::platform` を Excel ／ スプレッドシートの切り替えタブに変換。名前衝突なし。
+        config.markdown.processor?.options.remarkPlugins.push(remarkPlatform);
+        // `::::sheetcode`（sync 時に `::sheetcode` から生成）をコードとシートの横並びに変換。
+        config.markdown.processor?.options.remarkPlugins.push(remarkSheetcode);
+        // `::::cards` / `:::card` を、カード全体が 1 つのリンクのカード一覧に変換（コラムの一覧など）。名前衝突なし。
+        config.markdown.processor?.options.remarkPlugins.push(remarkCards);
       },
     },
   };
@@ -59,15 +115,49 @@ export default defineConfig({
     ],
   },
   integrations: [
+    // dev 中に sections/**・README.md を監視して src/content/docs を再生成（HMR 用）。
+    lectureSync(),
     // starlight より前に登録して、callout 変換を asides より先に走らせる。
     calloutIntegration(),
     starlight({
       title: 'Cloudflare 公開・運用ハンズオン',
       description: 'Cloudflareの無料プランでアプリを公開・運用する流れと、公開時のセキュリティの要点を手を動かして学ぶ',
-      customCss: ['./src/styles/readability.css', './src/styles/external-links.css', './src/styles/callouts.css', './src/styles/quiz.css', './src/styles/download.css'],
+      customCss: [
+        './src/styles/readability.css',
+        './src/styles/external-links.css',
+        './src/styles/callouts.css',
+        './src/styles/quiz.css',
+        './src/styles/download.css',
+        './src/styles/editor.css',
+        './src/styles/code.css',
+        './src/styles/faq.css',
+        './src/styles/platform.css',
+        './src/styles/sheet.css',
+        './src/styles/cards.css',
+      ],
+      // テーマ切り替えの左に Excel ／ スプレッドシートの切り替えを置く（Office マクロ系）。
+      // 使わないスタックでは、この components ごと消してよい。
+      components: {
+        ThemeSelect: './src/components/ThemeSelect.astro',
+      },
+      // `:::code` が付けた startLineNumber / startNewLineNumber を読んで
+      // ガターに行番号を出す自作プラグイン。それ以外のコードブロックには何もしない。
+      expressiveCode: {
+        plugins: [ecLineNumbers()],
+      },
       head: [
         // ◯✕クイズの client スクリプトを全ページに注入する。
         { tag: 'script', content: quizClient },
+        // 簡易エディタ UI のファイル切り替え client。
+        { tag: 'script', content: editorClient },
+        // `:::script` の実行 client。
+        { tag: 'script', content: runScripts },
+        // `::preview` の再読み込みボタン client。
+        { tag: 'script', content: previewClient },
+        // Excel ／ スプレッドシート切り替えの client。
+        { tag: 'script', content: platformClient },
+        // `::::sheetdemo` / `::sheetcode` のシート表示の client。
+        { tag: 'script', content: sheetClient },
       ],
       defaultLocale: 'root',
       locales: {
@@ -78,6 +168,8 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'はじめに', link: '/' },
+        // レクチャーのセクションを追加したらここに足す。
+        // Starlight v0.39+ では autogenerate を items 配列に入れる（label と autogenerate を同階層に書けない）。
         { label: '00. 事前準備・セットアップ', items: [{ autogenerate: { directory: '00-environment' } }] },
         { label: '01. Pages で公開する', items: [{ autogenerate: { directory: '01-publish' } }] },
         { label: '02. セキュリティ', items: [{ autogenerate: { directory: '02-security' } }] },
