@@ -26,9 +26,9 @@ R2 は Amazon S3 と互換の API を持ち、最大の特徴は **下り（egre
 このレクチャーのサンプルを ZIP で配布しています。次の手順で手元に用意してください。
 
 1. 下の「サンプルコードをダウンロード」ボタンからプロジェクト ZIP をダウンロードする
-2. ダウンロードした ZIP を解凍する（展開すると `03-r2` フォルダができます）
-3. その `03-r2` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
-4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`03-r2`）の中で実行します。
+2. ダウンロードした ZIP を解凍する（展開すると `03-build-app-03-r2` フォルダができます）
+3. その `03-build-app-03-r2` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
+4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`03-build-app-03-r2`）の中で実行します。
 
 :::download
 [サンプルコードをダウンロード](./project.zip)
@@ -40,7 +40,7 @@ R2 は Amazon S3 と互換の API を持ち、最大の特徴は **下り（egre
 `wrangler.example.jsonc` を **同じフォルダ上で複製し、複製した方の名前を `wrangler.jsonc` に変更**
 します（このステップでも新しく自分専用のアプリを作ります）。
 
-複製した [wrangler.jsonc](./wrangler.jsonc) を開き、`name` の「あなたの名前」を自分用に書き換えます
+複製した `wrangler.jsonc` を開き、`name` の「あなたの名前」を自分用に書き換えます
 （例: `hitokoto-tanaka-03-r2`）。
 
 `wrangler.jsonc` には R2 の binding も入っています。
@@ -171,7 +171,7 @@ npx wrangler d1 create hitokoto-db-03-r2
 npx wrangler r2 bucket create hitokoto-images-03-r2
 ```
 
-`wrangler d1 create` の出力に表示される `database_id` を、[wrangler.jsonc](./wrangler.jsonc) の `d1_databases` に **`database_id` 行として書き足します**（TODO 1 の時点では無かった行を追記します）。
+`wrangler d1 create` の出力に表示される `database_id` を、`wrangler.jsonc` の `d1_databases` に **`database_id` 行として書き足します**（TODO 1 の時点では無かった行を追記します）。
 
 ```jsonc
 "d1_databases": [
@@ -278,6 +278,14 @@ R2 には、バケットを公開する方法がいくつかあります。
 この章では仕組みが見えやすく、アクセス制御も足しやすい **Worker 経由** を選びました。配信量が増えて
 きたら、画像はカスタムドメインで直接配信し、Worker はアップロードや認可だけを担当する、といった
 分担に切り替えるのが定石です。
+
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
 
 ## 次の章へ
 

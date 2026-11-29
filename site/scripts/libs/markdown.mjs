@@ -15,6 +15,9 @@ export function extractDescription(content) {
       continue;
     }
     if (/^#/.test(line)) break;
+    // 先頭サムネなど画像だけの行は description に使わない（本文冒頭は
+    // `![alt](./images/00-thumbnail.svg)` で始まる規約のため、次の段落まで読み飛ばす）。
+    if (buffer.length === 0 && /^!\[[^\]]*\]\([^)]*\)\s*$/.test(line.trim())) continue;
     buffer.push(line.trim());
     if (buffer.join(' ').length > 160) break;
   }

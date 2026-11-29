@@ -26,9 +26,9 @@ Workers は、リクエストを受けてプログラムを実行する **サー
 このレクチャーのサンプルを ZIP で配布しています。次の手順で手元に用意してください。
 
 1. 下の「サンプルコードをダウンロード」ボタンからプロジェクト ZIP をダウンロードする
-2. ダウンロードした ZIP を解凍する（展開すると `01-workers` フォルダができます）
-3. その `01-workers` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
-4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`01-workers`）の中で実行します。
+2. ダウンロードした ZIP を解凍する（展開すると `03-build-app-01-workers` フォルダができます）
+3. その `03-build-app-01-workers` フォルダを VSCode で開く（File → Open Folder、またはフォルダをドラッグ&ドロップ）
+4. VSCode で[ターミナルを開く](../../00-environment/01-tools/LECTURE.md)。以降のコマンドは、この開いたフォルダ（`03-build-app-01-workers`）の中で実行します。
 
 :::download
 [サンプルコードをダウンロード](./project.zip)
@@ -56,7 +56,7 @@ Workers は、リクエストを受けてプログラムを実行する **サー
 
 エクスプローラーや VSCode でファイルをコピー＆ペーストし、名前を付け替えるだけで大丈夫です。
 
-複製した [wrangler.jsonc](./wrangler.jsonc) を開き、`name` の「あなたの名前」の部分を自分用に書き換えます（例: `hitokoto-tanaka-01-workers`）。
+複製した `wrangler.jsonc` を開き、`name` の「あなたの名前」の部分を自分用に書き換えます（例: `hitokoto-tanaka-01-workers`）。
 
 他の人と同じ名前だと公開時にぶつかるので、必ず自分だけの名前にしてください。
 
@@ -217,6 +217,14 @@ npm run deploy
 このフォルダの `package.json` には最初からこの scripts が入っているので、`npm run dev` のように呼んでも動きます。
 
 中身（どんなコマンドが動くのか）を理解しておくと、トラブル時に追いやすくなります。
+
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
 
 ## 次の章へ
 
